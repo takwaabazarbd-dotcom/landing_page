@@ -111,3 +111,117 @@ nav a{position:relative;transition:color .25s ease}nav a:after{content:"";positi
  .combo-image img{animation:none}
  .product-card,.btn-light{transition:none}
 }
+
+/* Bengali numeral clarity and WhatsApp-only header contact */
+.whatsapp-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: #9fc8a8;
+  background: #eaf5e9;
+  color: #176b3a;
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+  font-weight: 700;
+}
+.whatsapp-header:hover {
+  background: #176b3a;
+  border-color: #176b3a;
+  color: #fff;
+}
+.product-price,
+.combo-price,
+.combo-choice > strong,
+.order-product select,
+.order-product small,
+.summary-line b,
+.total-line b,
+#summaryItems,
+#subtotal,
+#delivery,
+#total {
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.order-product select,
+.order-product select option,
+input,
+textarea,
+button,
+.form-status {
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+}
+.product-price small {
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+}
+.combo-price del {
+  font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+}
+
+
+/* Final Bengali input numeral clarity and explicit per-kg pricing */
+.price-unit-note {
+  font-family: 'Noto Sans Bengali', sans-serif !important;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #655f50;
+  text-align: right;
+}
+.product-price small {
+  display: inline-block;
+  font-family: 'Noto Sans Bengali', sans-serif !important;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.field-grid input,
+.full-field input,
+.full-field textarea,
+.full-field select,
+.order-product select,
+.order-product select option {
+  font-family: 'Noto Sans Bengali', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1.8 !important;
+  font-variant-numeric: normal !important;
+  font-feature-settings: normal !important;
+  font-synthesis: none;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+.full-field textarea {
+  min-height: 92px;
+  padding: 12px 14px;
+}
+.field-grid input,
+.full-field input,
+.full-field select,
+.order-product select {
+  min-height: 46px;
+}
+@media (max-width: 620px) {
+  .price-unit-note { text-align: center; margin-top: 8px; }
+  .product-price small { display: block; margin-top: 3px; }
+  .field-grid input,
+  .full-field input,
+  .full-field textarea,
+  .full-field select { font-size: 16px !important; }
+}
+
+
+/* Fix Bengali numeral ১ in the combo savings line */
+.saving-note {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif !important;
+  font-weight: 500;
+  font-variant-numeric: normal !important;
+  font-feature-settings: normal !important;
+  font-synthesis: none;
+}
+.saving-note .saving-amount {
+  display: inline-block;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif !important;
+  font-weight: 600;
+  font-variant-numeric: normal !important;
+  font-feature-settings: normal !important;
+  letter-spacing: 0;
+}
