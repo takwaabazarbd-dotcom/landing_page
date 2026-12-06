@@ -415,7 +415,7 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   btn.textContent = 'অর্ডার সংরক্ষণ হচ্ছে…';
 
   status.textContent =
-    'আপনার অর্ডার Google Sheets-এ সংরক্ষণ করা হচ্ছে…';
+    'আপনার অর্ডার সংরক্ষণ করা হচ্ছে…';
 
   status.classList.remove('order-success');
 
