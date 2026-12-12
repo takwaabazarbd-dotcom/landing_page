@@ -6,6 +6,7 @@
 
 // ==================================================
 // PRODUCT CONFIGURATION
+// All prices are for 1 KG
 // ==================================================
 
 const PRODUCTS = {
@@ -59,6 +60,7 @@ const bn = n =>
 
 function getOrder() {
 
+  // Special combo
   if (comboCheck.checked) {
 
     return {
@@ -83,15 +85,18 @@ function getOrder() {
 
     if (qty > 0) {
 
-      const p = PRODUCTS[s.dataset.qty];
+      const product = PRODUCTS[s.dataset.qty];
 
-      const line = p.price * (qty / 0.5);
+      if (!product) return;
+
+      // Product price is for 1 KG
+      const line = product.price * qty;
 
       items.push({
-        name: p.name,
-        qty,
-        price: p.price,
-        line
+        name: product.name,
+        qty: qty,
+        price: product.price,
+        line: line
       });
 
       subtotal += line;
@@ -151,7 +156,7 @@ function renderSummary() {
     fmt(order.subtotal);
 
 
-  // Delivery
+  // Delivery charge
 
   document.getElementById('delivery').textContent =
     order.items.length
@@ -180,7 +185,7 @@ function renderSummary() {
         ? 'খুলনা সিটির ডেলিভারি চার্জ ৳৫০।'
         : area === 'outside'
           ? 'খুলনার বাইরের ডেলিভারি চার্জ ৳১২০।'
-          : 'ডেলিভারি চার্জ জানতে আপনার এলাকা নির্বাচন করুন.';
+          : 'ডেলিভারি চার্জ জানতে আপনার এলাকা নির্বাচন করুন।';
 
 
   return {
@@ -354,12 +359,16 @@ function submitOrderToGoogleSheets(payload) {
     form.style.display = 'none';
 
 
+    // Order payload
+
     const payloadInput = document.createElement('input');
 
     payloadInput.type = 'hidden';
     payloadInput.name = 'payload';
     payloadInput.value = JSON.stringify(payload);
 
+
+    // Request ID
 
     const requestInput = document.createElement('input');
 
@@ -419,6 +428,8 @@ function submitOrderToGoogleSheets(payload) {
         return;
       }
 
+
+      // Match request ID
 
       if (
         !message.payload ||
@@ -518,7 +529,7 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
   const fd = new FormData(form);
 
 
-  // Prepare payload
+  // Prepare order payload
 
   const payload = {
 
@@ -543,7 +554,7 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
       `${i.name} (${i.qty} kg)`
     ).join('; '),
 
-    // Actual numeric values
+    // Numeric prices calculated from 1 KG rates
 
     subtotal: Number(data.subtotal),
 
@@ -570,13 +581,13 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
 
   try {
 
-    // Submit to Google Sheets
+    // Submit order to Google Sheets
 
     const result =
       await submitOrderToGoogleSheets(payload);
 
 
-    // Success response
+    // Success message
 
     status.textContent =
       `ধন্যবাদ ${payload.customerName}! আপনার অর্ডার সফলভাবে গ্রহণ করা হয়েছে। অর্ডার নম্বর: ${result.orderId || payload.orderId}`;
