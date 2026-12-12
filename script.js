@@ -1,3 +1,13 @@
+
+/**
+ * Takwaa Bazar — Complete Frontend JavaScript
+ * Google Sheets Order Receiver
+ */
+
+// ==================================================
+// PRODUCT CONFIGURATION
+// ==================================================
+
 const PRODUCTS = {
   chocolate: {
     name: 'চকলেট / বীজ গুড়',
@@ -29,6 +39,11 @@ const qtySelects = [
 
 const areaSelect = document.getElementById('area');
 
+
+// ==================================================
+// FORMAT HELPERS
+// ==================================================
+
 const fmt = n =>
   '৳' + Number(n).toLocaleString('en-US');
 
@@ -38,8 +53,14 @@ const bn = n =>
   });
 
 
+// ==================================================
+// GET ORDER
+// ==================================================
+
 function getOrder() {
+
   if (comboCheck.checked) {
+
     return {
       items: [{
         name: 'স্পেশাল কম্বো (৫ ধরনের গুড় × ৫০০ গ্রাম)',
@@ -50,15 +71,18 @@ function getOrder() {
       subtotal: 950,
       combo: true
     };
+
   }
 
   const items = [];
   let subtotal = 0;
 
   qtySelects.forEach(s => {
+
     const qty = Number(s.value);
 
     if (qty > 0) {
+
       const p = PRODUCTS[s.dataset.qty];
 
       const line = p.price * (qty / 0.5);
@@ -71,7 +95,9 @@ function getOrder() {
       });
 
       subtotal += line;
+
     }
+
   });
 
   return {
@@ -79,10 +105,16 @@ function getOrder() {
     subtotal,
     combo: false
   };
+
 }
 
 
+// ==================================================
+// RENDER ORDER SUMMARY
+// ==================================================
+
 function renderSummary() {
+
   const order = getOrder();
 
   const area = areaSelect.value;
@@ -99,6 +131,9 @@ function renderSummary() {
       )
     : 0;
 
+
+  // Selected products
+
   document.getElementById('summaryItems').innerHTML =
     order.items.length
       ? order.items.map(i => `
@@ -109,8 +144,14 @@ function renderSummary() {
         `).join('')
       : '<p class="empty-cart">এখনো কোনো পণ্য নির্বাচন করা হয়নি।</p>';
 
+
+  // Subtotal
+
   document.getElementById('subtotal').textContent =
     fmt(order.subtotal);
+
+
+  // Delivery
 
   document.getElementById('delivery').textContent =
     order.items.length
@@ -123,8 +164,14 @@ function renderSummary() {
         )
       : fmt(0);
 
+
+  // Total
+
   document.getElementById('total').textContent =
     fmt(order.subtotal + delivery);
+
+
+  // Delivery hint
 
   document.getElementById('deliveryHint').textContent =
     order.combo && area === 'khulna'
@@ -133,7 +180,8 @@ function renderSummary() {
         ? 'খুলনা সিটির ডেলিভারি চার্জ ৳৫০।'
         : area === 'outside'
           ? 'খুলনার বাইরের ডেলিভারি চার্জ ৳১২০।'
-          : 'ডেলিভারি চার্জ জানতে আপনার এলাকা নির্বাচন করুন।';
+          : 'ডেলিভারি চার্জ জানতে আপনার এলাকা নির্বাচন করুন.';
+
 
   return {
     ...order,
@@ -141,10 +189,16 @@ function renderSummary() {
     total: order.subtotal + delivery,
     area
   };
+
 }
 
 
+// ==================================================
+// CHOOSE PRODUCT
+// ==================================================
+
 function chooseProduct(key) {
+
   comboCheck.checked = false;
 
   const s = document.querySelector(
@@ -160,17 +214,31 @@ function chooseProduct(key) {
   document.getElementById('order').scrollIntoView({
     behavior: 'smooth'
   });
+
 }
 
 
+// ==================================================
+// PRODUCT BUTTON EVENTS
+// ==================================================
+
 document.querySelectorAll('.add-btn').forEach(b => {
+
   b.addEventListener('click', () => {
+
     chooseProduct(b.dataset.product);
+
   });
+
 });
 
 
+// ==================================================
+// COMBO BUTTON
+// ==================================================
+
 document.querySelector('[data-combo]').addEventListener('click', () => {
+
   comboCheck.checked = true;
 
   qtySelects.forEach(s => {
@@ -178,33 +246,58 @@ document.querySelector('[data-combo]').addEventListener('click', () => {
   });
 
   renderSummary();
+
 });
 
 
+// ==================================================
+// COMBO CHECKBOX
+// ==================================================
+
 comboCheck.addEventListener('change', () => {
+
   if (comboCheck.checked) {
+
     qtySelects.forEach(s => {
       s.value = '0';
     });
+
   }
 
   renderSummary();
+
 });
 
 
+// ==================================================
+// QUANTITY CHANGE
+// ==================================================
+
 qtySelects.forEach(s => {
+
   s.addEventListener('change', () => {
+
     if (Number(s.value) > 0) {
       comboCheck.checked = false;
     }
 
     renderSummary();
+
   });
+
 });
 
 
+// ==================================================
+// DELIVERY AREA CHANGE
+// ==================================================
+
 areaSelect.addEventListener('change', renderSummary);
 
+
+// ==================================================
+// FOOTER YEAR
+// ==================================================
 
 document.getElementById('year').textContent =
   new Date().getFullYear();
@@ -223,21 +316,26 @@ const GOOGLE_SCRIPT_URL =
 // ==================================================
 
 function submitOrderToGoogleSheets(payload) {
+
   return new Promise((resolve, reject) => {
 
     if (!GOOGLE_SCRIPT_URL) {
+
       reject(
         new Error('Google Apps Script URL is missing.')
       );
 
       return;
+
     }
+
 
     const requestId =
       'TB-REQ-' +
       Date.now() +
       '-' +
       Math.random().toString(36).slice(2);
+
 
     const frameName = 'takwaa-frame-' + requestId;
 
@@ -247,6 +345,7 @@ function submitOrderToGoogleSheets(payload) {
     iframe.style.display = 'none';
     iframe.title = 'Order submission';
 
+
     const form = document.createElement('form');
 
     form.method = 'POST';
@@ -254,11 +353,13 @@ function submitOrderToGoogleSheets(payload) {
     form.target = frameName;
     form.style.display = 'none';
 
+
     const payloadInput = document.createElement('input');
 
     payloadInput.type = 'hidden';
     payloadInput.name = 'payload';
     payloadInput.value = JSON.stringify(payload);
+
 
     const requestInput = document.createElement('input');
 
@@ -266,19 +367,30 @@ function submitOrderToGoogleSheets(payload) {
     requestInput.name = 'requestId';
     requestInput.value = requestId;
 
+
     form.appendChild(payloadInput);
     form.appendChild(requestInput);
 
+
     let finished = false;
 
+
+    // Cleanup
+
     const cleanup = () => {
+
       window.removeEventListener('message', onMessage);
 
       form.remove();
       iframe.remove();
+
     };
 
+
+    // Timeout
+
     const timer = window.setTimeout(() => {
+
       if (finished) return;
 
       finished = true;
@@ -290,10 +402,14 @@ function submitOrderToGoogleSheets(payload) {
           'Response timeout. Check Apps Script Executions and Google Sheet.'
         )
       );
+
     }, 30000);
 
 
+    // Receive Apps Script response
+
     const onMessage = (event) => {
+
       const message = event.data;
 
       if (
@@ -303,12 +419,14 @@ function submitOrderToGoogleSheets(payload) {
         return;
       }
 
+
       if (
         !message.payload ||
         message.payload.requestId !== requestId
       ) {
         return;
       }
+
 
       if (finished) return;
 
@@ -318,16 +436,22 @@ function submitOrderToGoogleSheets(payload) {
 
       cleanup();
 
+
       if (message.payload.ok === true) {
+
         resolve(message.payload);
+
       } else {
+
         reject(
           new Error(
             message.payload.error ||
             'Order could not be saved.'
           )
         );
+
       }
+
     };
 
 
@@ -337,7 +461,9 @@ function submitOrderToGoogleSheets(payload) {
     document.body.appendChild(form);
 
     form.submit();
+
   });
+
 }
 
 
@@ -355,30 +481,47 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
 
   const btn = form.querySelector('.submit-btn');
 
+
+  // Get current order
+
   const data = renderSummary();
 
 
+  // Validate products
+
   if (!data.items.length) {
+
     status.textContent =
       'অনুগ্রহ করে অন্তত একটি গুড় বা কম্বো নির্বাচন করুন।';
 
     return;
+
   }
 
 
+  // Validate delivery area
+
   if (!data.area) {
+
     status.textContent =
       'অনুগ্রহ করে ডেলিভারি এলাকা নির্বাচন করুন।';
 
     areaSelect.focus();
 
     return;
+
   }
 
 
+  // Form data
+
   const fd = new FormData(form);
 
+
+  // Prepare payload
+
   const payload = {
+
     orderId: 'TB-' + Date.now(),
 
     createdAt: new Date().toISOString(),
@@ -400,15 +543,20 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
       `${i.name} (${i.qty} kg)`
     ).join('; '),
 
-    subtotal: data.subtotal,
+    // Actual numeric values
 
-    delivery: data.delivery,
+    subtotal: Number(data.subtotal),
 
-    total: data.total,
+    delivery: Number(data.delivery),
+
+    total: Number(data.total),
 
     source: 'Takwaa Bazar Website'
+
   };
 
+
+  // Disable button
 
   btn.disabled = true;
 
@@ -422,15 +570,21 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
 
   try {
 
+    // Submit to Google Sheets
+
     const result =
       await submitOrderToGoogleSheets(payload);
 
+
+    // Success response
 
     status.textContent =
       `ধন্যবাদ ${payload.customerName}! আপনার অর্ডার সফলভাবে গ্রহণ করা হয়েছে। অর্ডার নম্বর: ${result.orderId || payload.orderId}`;
 
     status.classList.add('order-success');
 
+
+    // Reset form
 
     form.reset();
 
@@ -464,10 +618,15 @@ document.getElementById('orderForm').addEventListener('submit', async (e) => {
 
     btn.innerHTML =
       'অর্ডার কনফার্ম করুন <span>→</span>';
+
   }
 
 });
 
+
+// ==================================================
+// INITIAL SUMMARY
+// ==================================================
 
 renderSummary();
 
@@ -486,6 +645,7 @@ renderSummary();
 
 
   const revealTargets = [
+
     '.trust-strip',
     '.intro > *',
     '.section-head',
@@ -498,8 +658,11 @@ renderSummary();
     '.order-heading > *',
     '.order-form-wrap',
     '.order-aside'
+
   ].flatMap(selector => [
+
     ...document.querySelectorAll(selector)
+
   ]);
 
 
@@ -511,33 +674,44 @@ renderSummary();
 
     el.classList.add('reveal');
 
+
     if (
       el.matches('.combo-copy,.story-copy > *, .order-aside')
     ) {
+
       el.classList.add('from-right');
 
     } else if (
       el.matches('.combo-image,.story-photo')
     ) {
+
       el.classList.add('from-left');
 
     } else if (
       el.matches('.product-card')
     ) {
+
       el.classList.add('zoom-in');
+
     }
 
+
     if (el.matches('.product-card')) {
+
       el.style.transitionDelay =
         `${(index % 5) * 75}ms`;
+
     }
 
   });
 
 
+  // Intersection Observer
+
   if ('IntersectionObserver' in window) {
 
     const observer = new IntersectionObserver(
+
       (entries, obs) => {
 
         entries.forEach(entry => {
@@ -547,20 +721,25 @@ renderSummary();
             entry.target.classList.add('is-visible');
 
             obs.unobserve(entry.target);
+
           }
 
         });
 
       },
+
       {
         threshold: 0.12,
         rootMargin: '0px 0px -35px 0px'
       }
+
     );
+
 
     revealTargets.forEach(el => {
       observer.observe(el);
     });
+
 
   } else {
 
@@ -571,6 +750,8 @@ renderSummary();
   }
 
 
+  // Scroll progress
+
   let ticking = false;
 
 
@@ -580,24 +761,34 @@ renderSummary();
       document.documentElement.scrollHeight -
       window.innerHeight;
 
+
     if (progress) {
+
       progress.style.transform =
         `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+
     }
 
+
     if (header) {
+
       header.classList.toggle(
         'is-scrolled',
         window.scrollY > 24
       );
+
     }
 
+
     ticking = false;
+
   };
 
 
   window.addEventListener(
+
     'scroll',
+
     () => {
 
       if (!ticking) {
@@ -605,12 +796,15 @@ renderSummary();
         window.requestAnimationFrame(updateScroll);
 
         ticking = true;
+
       }
 
     },
+
     {
       passive: true
     }
+
   );
 
 
